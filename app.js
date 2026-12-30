@@ -3,7 +3,7 @@ import { TOOLS } from './data.js';
 import { $, h, svg, ico, G, U, P, load, save, open, toast, undo, copy } from './core.js';
 import { run, demoActions, demoInput } from './demos.js';
 
-export const S = { q: '', cat: '', plat: '', sort: load('sort', 'new') };
+export const S = { q: '', cat: '', plat: '', sort: load('order', 'own') };
 let favs = load('favs', []); if (!Array.isArray(favs)) favs = [];
 
 // 확장 지점: 개인 빌드가 채워 넣는다. 공개 빌드에서는 비어 있다.
@@ -41,7 +41,7 @@ function mainArea(a) {
 const tint = a => a.color === '#26262b' ? '#85858f' : a.color;
 const tile = a => `<article class="tile" style="--c:${h(tint(a))}">${ico(a)}<div class="marks"><span class="tag">${P[a.platform]}</span><span class="duo">${a.is_pinned ? `<span class="tag" title="상단 고정">${svg(U.pin)}<span class="pt">고정</span></span>` : ''}${ext.tag(a)}</span></div><h2><button data-act="detail" data-id="${h(a.id)}">${h(a.name)}</button></h2><p>${h(a.tagline)}</p><div class="do">${action(a)}<button class="more" data-act="detail" data-id="${h(a.id)}" aria-label="${h(a.name)} 자세히">자세히</button></div></article>`;
 
-export const sorted = l => [...l].sort((a, b) => !!b.is_pinned - !!a.is_pinned || (S.sort === 'name' ? a.name.localeCompare(b.name, 'ko') : b.releases[0].date.localeCompare(a.releases[0].date)));
+export const sorted = l => [...l].sort((a, b) => !!b.is_pinned - !!a.is_pinned || (S.sort === 'name' ? a.name.localeCompare(b.name, 'ko') : S.sort === 'new' ? (b.releases?.[0]?.date ?? '').localeCompare(a.releases?.[0]?.date ?? '') : 0));
 const hit = a => S.q.toLowerCase().trim().split(/\s+/).every(w => [a.name, a.tagline, a.category, a.description, P[a.platform]].join(' ').toLowerCase().includes(w));
 
 export function draw() {
@@ -69,7 +69,7 @@ export function detail(id) {
  ${a.platform === 'web' && guide ? `<div><p class="dim small gap">${a.action_url ? '툴 주소를 iPhone Safari로 연 다음 따라 하세요.' : '이 툴은 툴박스 안에서 열립니다. 이 사이트를 iPhone Safari로 열고 따라 하면 툴박스가 홈 화면에 추가됩니다.'}</p><ol class="steps"><li>${svg(U.share)}<span>공유 버튼을 누릅니다</span></li><li>${svg(U.plus)}<span>‘홈 화면에 추가’를 고릅니다</span></li><li>${svg(U.phone)}<span>‘웹 앱으로 열기’를 켠 채 추가합니다</span></li></ol></div>` : ''}
  ${cmds(a).length ? `<div>${cmds(a).map((c, i) => `<div class="cmd"><code>${h(c)}</code><button class="pill" data-act="copy" data-id="${h(id)}" data-n="${i}" aria-label="${i + 1}번째 명령어 복사">복사</button></div>`).join('')}</div>` : ''}
  ${a.description ? `<p class="pre">${h(a.description)}</p>` : ''}
- <div>${a.releases.map(r => `<div class="ver"><b>${h(r.version)}</b><span class="dim small">${h(r.date.replaceAll('-', '.'))}</span><p class="pre">${h(r.notes) || '변경 내용이 적혀 있지 않습니다.'}</p></div>`).join('')}</div>
+ ${a.releases?.length ? `<div>${a.releases.map(r => `<div class="ver"><b>${h(r.version)}</b><span class="dim small">${h(r.date.replaceAll('-', '.'))}</span><p class="pre">${h(r.notes) || '변경 내용이 적혀 있지 않습니다.'}</p></div>`).join('')}</div>` : ''}
  ${a.github_url ? `<a class="src" href="${h(a.github_url)}" target="_blank" rel="noopener">${svg(U.code)}<span><b>소스 코드 (GitHub)</b><span class="dim small">${h(a.github_url.replace('https://', ''))}</span></span>${svg(U.out)}</a>` : ''}
  ${ext.foot(a)}</div>`;
   open('#detail');
@@ -94,7 +94,7 @@ export function start() {
   });
   document.addEventListener('input', e => { if (e.target.id === 'q') { S.q = e.target.value; draw(); } else demoInput(e.target); });
   $('#sort').value = S.sort;
-  $('#sort').addEventListener('change', e => { S.sort = e.target.value; save('sort', S.sort); draw(); });
+  $('#sort').addEventListener('change', e => { S.sort = e.target.value; save('order', S.sort); draw(); });
   document.addEventListener('keydown', e => {
     if (e.target.id === 'q' && e.key === 'Enter' && !e.isComposing && S.q.trim()) { e.preventDefault(); $('#list .do .pill')?.click(); }
     if (e.key === '/' && !e.target.closest('input,textarea,select,dialog') && !$('#v-tools').hidden && !$('dialog[open]')) { e.preventDefault(); $('#q').focus(); }

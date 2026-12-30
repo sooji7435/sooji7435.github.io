@@ -32,7 +32,7 @@ export const U = {
 };
 export const svg = p => `<svg class="g" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
 const fg = c => { const n = parseInt(c.slice(1), 16); return ((n >> 16) * .3 + (n >> 8 & 255) * .59 + (n & 255) * .11) > 150 ? '#141414' : '#fff'; };
-export const ico = a => `<span class="ico" style="background:${h(a.color)};color:${fg(a.color)}">${svg(G[a.icon][1])}</span>`;
+export const ico = a => a.icon_image ? `<span class="ico"><img src="${h(a.icon_image)}" alt="" width="88" height="88"></span>` : `<span class="ico" style="background:${h(a.color)};color:${fg(a.color)}">${svg(G[a.icon][1])}</span>`;
 
 // 창(dialog)과 알림. 알림은 맨 위에 열린 창 안에 띄워야 버튼이 눌린다.
 const stack = [];
